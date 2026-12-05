@@ -47,6 +47,11 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
           fail_on_error: true
 
+      # The cards hide their text until a fade-in animation ends. Make the
+      # text visible from the start, so it shows wherever animations do not run.
+      - name: Make the generated cards static
+        run: sed -i 's/opacity: 0;/opacity: 1;/g' cards/stats.svg cards/top-langs.svg
+
       # These two are drawn by public services. A copy is kept here, and a
       # failed or malformed download leaves the previous copy in place.
       - name: Streak and trophy cards
