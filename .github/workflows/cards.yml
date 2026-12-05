@@ -25,7 +25,7 @@ jobs:
     permissions:
       contents: write
     env:
-      CARD_STYLE: hide_border=true&bg_color=00000000&title_color=3B82F6&icon_color=9061F9&text_color=768390&ring_color=9061F9
+      CARD_STYLE: disable_animations=true&hide_border=true&bg_color=00000000&title_color=3B82F6&icon_color=9061F9&text_color=768390&ring_color=9061F9
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -63,8 +63,9 @@ jobs:
             fi
           }
           mkdir -p cards
-          fetch cards/streak.svg "https://streak-stats.demolab.com/?user=${OWNER}&hide_border=true&background=00000000&ring=9061F9&fire=3B82F6&currStreakNum=768390&sideNums=768390&currStreakLabel=3B82F6&sideLabels=768390&dates=768390&stroke=76839055"
-          fetch cards/trophies.svg "https://trophy.ryglcloud.net/?username=${OWNER}&theme=flat&no-frame=true&no-bg=true&column=6&row=1"
+          fetch cards/streak.svg "https://streak-stats.demolab.com/?user=${OWNER}&disable_animations=true&hide_border=true&background=00000000&ring=9061F9&fire=3B82F6&currStreakNum=768390&sideNums=768390&currStreakLabel=3B82F6&sideLabels=768390&dates=768390&stroke=76839055"
+          fetch cards/trophies-light.svg "https://trophy.ryglcloud.net/?username=${OWNER}&theme=flat&no-frame=true&no-bg=true&column=6&row=1"
+          fetch cards/trophies-dark.svg "https://trophy.ryglcloud.net/?username=${OWNER}&theme=darkhub&no-frame=true&no-bg=true&column=6&row=1"
 
       - name: Commit cards
         run: |

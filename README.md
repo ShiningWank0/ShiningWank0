@@ -8,7 +8,11 @@
   <img alt="Most used languages" src="cards/top-langs.svg" height="170">
 </p>
 <p align="center">
-  <img alt="Trophies" src="cards/trophies.svg" width="640">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="cards/trophies-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="cards/trophies-light.svg">
+    <img alt="Trophies" src="cards/trophies-light.svg" width="640">
+  </picture>
 </p>
 <p align="center">
   <img alt="Contribution streak" src="cards/streak.svg" width="480">
