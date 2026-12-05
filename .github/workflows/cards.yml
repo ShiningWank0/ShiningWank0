@@ -1,0 +1,75 @@
+name: Update profile cards
+
+# Regenerates the cards shown in README.md and commits them to this
+# repository, so the profile does not depend on a card service being up.
+
+on:
+  schedule:
+    - cron: "17 21 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/cards.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cards
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      CARD_STYLE: hide_border=true&bg_color=00000000&title_color=3B82F6&icon_color=9061F9&text_color=768390&ring_color=9061F9
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Stats card (with rank)
+        uses: stats-organization/github-readme-stats-action@e867442cca6115477f84d4b8c37dc6f340df6dbe # v2.1.1
+        with:
+          card: stats
+          options: username=${{ github.repository_owner }}&show_icons=true&include_all_commits=true&${{ env.CARD_STYLE }}
+          path: cards/stats.svg
+          token: ${{ secrets.GITHUB_TOKEN }}
+          fail_on_error: true
+
+      - name: Top languages card
+        uses: stats-organization/github-readme-stats-action@e867442cca6115477f84d4b8c37dc6f340df6dbe # v2.1.1
+        with:
+          card: top-langs
+          options: username=${{ github.repository_owner }}&layout=compact&langs_count=6&${{ env.CARD_STYLE }}
+          path: cards/top-langs.svg
+          token: ${{ secrets.GITHUB_TOKEN }}
+          fail_on_error: true
+
+      # These two are drawn by public services. A copy is kept here, and a
+      # failed or malformed download leaves the previous copy in place.
+      - name: Streak and trophy cards
+        env:
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          fetch() {
+            if curl -fsSL --max-time 30 -o "$RUNNER_TEMP/card.svg" "$2" \
+              && grep -q '<svg' "$RUNNER_TEMP/card.svg" \
+              && [ "$(wc -c < "$RUNNER_TEMP/card.svg")" -lt 400000 ]; then
+              mv "$RUNNER_TEMP/card.svg" "$1"
+            else
+              echo "::warning::could not refresh $1; keeping the previous copy"
+            fi
+          }
+          mkdir -p cards
+          fetch cards/streak.svg "https://streak-stats.demolab.com/?user=${OWNER}&hide_border=true&background=00000000&ring=9061F9&fire=3B82F6&currStreakNum=768390&sideNums=768390&currStreakLabel=3B82F6&sideLabels=768390&dates=768390&stroke=76839055"
+          fetch cards/trophies.svg "https://trophy.ryglcloud.net/?username=${OWNER}&theme=flat&no-frame=true&no-bg=true&column=6&row=1"
+
+      - name: Commit cards
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add cards
+          git commit -m "Update profile cards" || exit 0
+          git push
